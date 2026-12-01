@@ -116,14 +116,12 @@ void vTaskLumiereOuestPieton( void * pvParameters )
       {
          ledTOF.on();
         Serial.println("Lumiere HIGH");
-
       }
       else
       {
         ledTOF.off();
         Serial.println("Lumiere LOW");
       }
-
       vTaskDelay(pdMS_TO_TICKS(20));
     }
 }
