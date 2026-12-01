@@ -3,6 +3,9 @@
 #include <math.h>
 #include <esp_task_wdt.h>
 #include "bouton/Button.h"
+#include "Variable/lumiere.h"
+#include "Variable/detection_pieton.h"
+#include "Variable/detection_rue.h"
 
 /* ##Bouton##  
   //Sur la rue\\
@@ -39,47 +42,10 @@
 // ##TS|  |  |TS##
 */
 
-// Définition des Broche Bouton
-//--Detection rue--//
-uint8_t PIN_NT = 20; // PB-1
-Button NT(PIN_NT);
-uint8_t PIN_ET = 21; // PB-2
-Button ET(PIN_ET);
-uint8_t PIN_ST = 35; // PB-3
-Button ST(PIN_ST);
-uint8_t PIN_OT = 36; // PB-0
-Button OT(PIN_OT);
-//--Bouton piéton--//
-uint8_t PIN_TO = 37; // PB-4
-Button TO(PIN_TO);
-uint8_t PIN_TN = 38; // PB-5
-Button TN(PIN_TN);
-uint8_t PIN_TE = 39; // PB-6
-Button TE(PIN_TE);
-uint8_t PIN_TS = 40; // PB-7
-Button TS(PIN_TS);
 
 // bascule 74LS279
 uint8_t Reset = 47; // PC-7
 
-const char* const nomsLed[] = {
-  "OF", "OV", "OJ", "OR", "EF", "EV", "EJ", "ER",
-  "NR", "NV", "NJ", "SR", "SV", "SJ", "TOF", "TEF",
-  "TSF", "TNF"
-};
-
-Led leds[18] = {
-  {0, nomsLed[0]}, {1, nomsLed[1]}, {2, nomsLed[2]}, {3, nomsLed[3]},
-  {4, nomsLed[4]}, {5, nomsLed[5]}, {6, nomsLed[6]}, {7, nomsLed[7]},
-  {8, nomsLed[8]}, {9, nomsLed[9]}, {10, nomsLed[10]}, {11, nomsLed[11]},
-  {12, nomsLed[12]}, {13, nomsLed[13]}, {14, nomsLed[14]}, {15, nomsLed[15]},
-  {16, nomsLed[16]}, {17, nomsLed[17]}
-};
-
-enum IndiceLed {
-  OF, OV, OJ, OR, EF, EV, EJ, ER,
-  NR, NV, NJ, SR, SV, SJ, TOF, TEF, TSF, TNF
-};
 
 // Bit Evenement
 #define OuestPieton_ON (1 << 0)
@@ -104,13 +70,6 @@ EventGroupHandle_t groupeEvenements;
 
 
 
-void vTaskInitialisation(void*pvParameters)
-{
-  for(int i = 0; i < 18; i++){
-    leds[i].init();
-    //Serial.println(leds[i].getName());
-  }
-}
 
 void vTaskOuestPieton(void *ptr)
 {
@@ -133,7 +92,7 @@ void vTaskOuestPieton(void *ptr)
     }
     else
     {
-      xEventGroupClearBits(groupeEvenements, OuestPieton_ON);
+      xEventGroupClearBits(groupeEvenements, +OuestPieton_ON);
       if (etatPrecedent) Serial.println("TO HIGH (relache)");
       digitalWrite(Reset, LOW);
       vTaskDelay(pdMS_TO_TICKS(10));
@@ -155,13 +114,13 @@ void vTaskLumiereOuestPieton( void * pvParameters )
 
       if (etat & OuestPieton_ON)
       {
-         leds[TOF].on();
+         ledTOF.on();
         Serial.println("Lumiere HIGH");
 
       }
       else
       {
-        leds[TOF].off();
+        ledTOF.off();
         Serial.println("Lumiere LOW");
       }
 
@@ -203,12 +162,12 @@ void vTaskLumiereEstPieton( void * pvParameters )
 
       if (etat & EstPieton_ON)
       {
-        digitalWrite(TEF, HIGH);
+        ledTEF.on();
         //Serial.println("TEF HIGH");
       }
       else
       {
-        digitalWrite(TEF, LOW);
+        ledTEF.off();
         //Serial.println("TEF LOW");
       }
       
