@@ -1,0 +1,34 @@
+/* ##Bouton##  
+  //Sur la rue\\
+-- Ouest tourné gauche OT PB-0
+-- Nord NT PB-1
+-- Est ET PB-2
+-- Sud ST PB-3
+  //Piéton\\
+-- Ouest TO PB-4
+-- Nord TN PB-5
+-- Est TE PB-6
+-- Sud TS PB-7
+
+  ##Feu Voiture##
+-- Ouest Fleche  OF PA-0 - Ouest Vert OV PA-1- Ouest Jaune OJ PA-2 - Ouest Rouge OR PA-3
+-- Est Fleche  EF PC-3 - Est Vert EV PC-2 - Est Jaune EJ PC-1 - Est Rouge ER PC-0
+-- Nord Rouge NR PC-4 - Nord Vert NV PC-6 - Nord Jaune NJ PC-5 
+-- Sud Rouge SR PC-4- Sud Vert SV PC-6 - Sud Jaune EJ PC-5
+
+  ##Feu Piéton##
+-- Ouest Traverse TOF PA-4
+-- Est Traverse TEF PA-6
+-- Sud Traverse TSF PA-7
+-- Nord Traverse TNF PA-5
+
+// ##TN|  |  |TN##
+// TO##|NT|  |##TE
+// ----       ----
+//         EF ET  
+// ----       ----
+//   OT OF      
+// ----       ----
+// TO##|  |ST|##TE
+// ##TS|  |  |TS##
+*/
