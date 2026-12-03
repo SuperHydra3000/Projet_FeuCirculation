@@ -4,7 +4,7 @@ Button::Button(int pin) : _pin(pin) {
 }
 
 void Button::init() {
-    pinMode(_pin, INPUT_PULLUP);
+    pinMode(_pin, INPUT_PULLDOWN);
 }
 
 bool Button::isPressed() {

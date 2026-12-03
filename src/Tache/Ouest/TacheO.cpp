@@ -23,7 +23,7 @@ void vTaskOuestPieton(void *ptr)
       xEventGroupSetBits(groupeEvenements, OuestPieton_ON);
       if (!etatPrecedent)
       {
-        Serial.println("TO LOW");
+        Serial.println("TO HIGH");
         digitalWrite(Reset, LOW);
         vTaskDelay(pdMS_TO_TICKS(10));
         digitalWrite(Reset, HIGH);
@@ -32,7 +32,7 @@ void vTaskOuestPieton(void *ptr)
     else
     {
       xEventGroupClearBits(groupeEvenements, +OuestPieton_ON);
-      if (etatPrecedent) Serial.println("TO HIGH (relache)");
+      if (etatPrecedent) Serial.println("TO LOW");
       digitalWrite(Reset, LOW);
       vTaskDelay(pdMS_TO_TICKS(10));
       digitalWrite(Reset, HIGH);
@@ -52,8 +52,8 @@ void vTaskLumiereOuestPieton( void * pvParameters )
 
       if (etat & OuestPieton_ON)
       {
-         ledTOF.on();
-        //Serial.println("Lumiere HIGH");
+        ledTOF.on();
+        Serial.println("Lumiere HIGH");
       }
       else
       {

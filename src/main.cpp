@@ -13,7 +13,7 @@
 #include "Tache/Ouest/TacheO.h"
 #include "Tache/reset/reset.h"
 #include "Tache/Timer/timer.h"
-
+#include "Tache/fonctionnement/rotation.h"
 uint8_t Reset = 47; // PC-7
 
 
@@ -47,6 +47,24 @@ void setup() {
   TN.init();
   TE.init();
   TS.init();
+  ledOV.init();
+  ledOJ.init();
+  ledOR.init();
+  ledOF.init();
+  ledEV.init();
+  ledEJ.init();
+  ledER.init();
+  ledEF.init();
+  ledNV.init();
+  ledNJ.init();
+  ledNR.init();
+  ledSV.init();
+  ledSJ.init();
+  ledSR.init();
+  ledTOF.init();
+  ledTEF.init();
+  ledTSF.init();
+  ledTNF.init();
 
   // L'entree /RESET du 74LS279 est active a LOW : garder HIGH au repos.
   pinMode(Reset, OUTPUT);
@@ -58,8 +76,9 @@ void setup() {
   xTaskCreate(vTaskLumiereOuestPieton, "LED_Ouest", 2048, NULL, 1, NULL);
   xTaskCreate(vTaskEstPieton, "BT_Est", 2048, NULL, 2, NULL);
   xTaskCreate(vTaskLumiereEstPieton, "LED_Est", 2048, NULL, 1, NULL);
-  monTimer = xTimerCreate("Timer1", pdMS_TO_TICKS(500), pdTRUE, NULL, callbackTimer);
-  xTimerStart(monTimer, 0);
+  //xTaskCreate(vTaskRotation, "Signalisation", 2048, NULL, 3, NULL);
+  //monTimer = xTimerCreate("Timer1", pdMS_TO_TICKS(500), pdTRUE, NULL, callbackTimer);
+  //xTimerStart(monTimer, 0);
 
 }
 
