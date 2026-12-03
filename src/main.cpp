@@ -12,15 +12,15 @@
 #include "Tache/Est/TacheE.h"
 #include "Tache/Ouest/TacheO.h"
 #include "Tache/reset/reset.h"
+#include "Tache/Timer/timer.h"
 
 uint8_t Reset = 47; // PC-7
+
+
 EventGroupHandle_t groupeEvenements = nullptr;
 
 
-
-// bascule 74LS279
-
-
+TimerHandle_t monTimer;
 
 TaskHandle_t capteurHandle = nullptr;
 TaskHandle_t ledVerteHandle = nullptr;
@@ -58,7 +58,8 @@ void setup() {
   xTaskCreate(vTaskLumiereOuestPieton, "LED_Ouest", 2048, NULL, 1, NULL);
   xTaskCreate(vTaskEstPieton, "BT_Est", 2048, NULL, 2, NULL);
   xTaskCreate(vTaskLumiereEstPieton, "LED_Est", 2048, NULL, 1, NULL);
- 
+  monTimer = xTimerCreate("Timer1", pdMS_TO_TICKS(500), pdTRUE, NULL, callbackTimer);
+  xTimerStart(monTimer, 0);
 
 }
 

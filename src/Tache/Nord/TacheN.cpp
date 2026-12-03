@@ -47,12 +47,12 @@ void vTaskLumiereNordPieton(void *pvParameters)
     if (etat & NordPieton_ON)
     {
       ledTNF.on();
-      Serial.println("Lumiere HIGH");
+      //Serial.println("Lumiere HIGH");
     }
     else
     {
       ledTNF.off();
-      Serial.println("Lumiere LOW");
+      //Serial.println("Lumiere LOW");
     }
     vTaskDelay(pdMS_TO_TICKS(20));
   }

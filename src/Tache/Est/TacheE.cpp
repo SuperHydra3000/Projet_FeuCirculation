@@ -53,12 +53,12 @@ void vTaskLumiereEstPieton( void * pvParameters )
       if (etat & EstPieton_ON)
       {
         ledTEF.on();
-        Serial.println("Lumiere HIGH");
+        //Serial.println("Lumiere HIGH");
       }
       else
       {
         ledTEF.off();
-        Serial.println("Lumiere LOW");
+        //Serial.println("Lumiere LOW");
       }
       
       vTaskDelay(pdMS_TO_TICKS(20));

@@ -47,12 +47,12 @@ void vTaskLumiereSudPieton(void *pvParameters)
     if (etat & SudPieton_ON)
     {
       ledTSF.on();
-      Serial.println("Lumiere HIGH");
+      //Serial.println("Lumiere HIGH");
     }
     else
     {
       ledTSF.off();
-      Serial.println("Lumiere LOW");
+      //Serial.println("Lumiere LOW");
     }
     vTaskDelay(pdMS_TO_TICKS(20));
   }
