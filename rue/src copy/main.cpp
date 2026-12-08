@@ -49,9 +49,6 @@ void setup() {
   ledNV.init();
   ledNJ.init();
   ledNR.init();
-  ledSV.init();
-  ledSJ.init();
-  ledSR.init();
   ledTOF.init();
   ledTEF.init();
   ledTSF.init();
@@ -80,7 +77,6 @@ void setup() {
   xTaskCreate(vTaskNordVoiture, "BP_voiture_Nord", 2048, NULL, 2, NULL);
   xTaskCreate(vTaskLumiereNordVoiture, "LED_voiture_Nord", 2048, NULL, 1, NULL);
   xTaskCreate(vTaskSudVoiture, "BP_voiture_Sud", 2048, NULL, 2, NULL);
-  xTaskCreate(vTaskLumiereSudVoiture, "LED_voiture_Sud", 2048, NULL, 1, NULL);
 }
 
 void loop() {
