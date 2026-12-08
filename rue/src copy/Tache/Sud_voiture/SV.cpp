@@ -45,6 +45,7 @@ void vTaskSudVoiture(void *ptr) {
 }
 
 // Tâche pour contrôler l'état des lumières selon les conditions
+// Cette tâche est inutils mais, je le laisse pour le moment au cas ou on voudrait l'utiliser pour le wifi
 void vTaskLumiereSudVoiture(void *pvParameters) {
   esp_task_wdt_add(NULL);
   while (1)
@@ -58,27 +59,27 @@ void vTaskLumiereSudVoiture(void *pvParameters) {
     if (bits & CYCLE_NS_ON) {
 
       // Éteindre la led rouge et allumer la led verte
-      ledSR.off();
-      ledSV.on();
+      ledNR.off();
+      ledNV.on();
       vTaskDelay(pdMS_TO_TICKS(2000));
       esp_task_wdt_reset();
 
       // Éteindre la led de l'étape précèdente et allumer la led jaune
-      ledSV.off();
-      ledSJ.on();
+      ledNV.off();
+      ledNJ.on();
       vTaskDelay(pdMS_TO_TICKS(2000));
       esp_task_wdt_reset();
 
       // Éteindre la led de l'étape précèdente et allumer la led rouge
-      ledSJ.off();
-      ledSR.on();
+      ledNJ.off();
+      ledNR.on();
     }
 
     // Allumer seulement la lumière rouge dans les autres situations 
     else {
-      ledSV.off();
-      ledSJ.off();
-      ledSR.on();
+      ledNV.off();
+      ledNJ.off();
+      ledNR.on();
     }
     vTaskDelay(pdMS_TO_TICKS(20));
   }
