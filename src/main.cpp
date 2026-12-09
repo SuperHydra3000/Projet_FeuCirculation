@@ -153,6 +153,9 @@ void setup() {
   ledNV.init();
   ledNJ.init();
   ledNR.init();
+  ledSV.init();
+  ledSJ.init();
+  ledSR.init();
   ledTOF.init();
   ledTEF.init();
   ledTSF.init();

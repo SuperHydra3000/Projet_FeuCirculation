@@ -17,6 +17,11 @@ uint8_t PIN_EF = 14;  Led ledEF(PIN_EF, "EF");
 uint8_t PIN_NR = 13;  Led ledNR(PIN_NR, "NR");
 uint8_t PIN_NV = 11;  Led ledNV(PIN_NV, "NV");
 uint8_t PIN_NJ = 12; Led ledNJ(PIN_NJ, "NJ");
+// Le plan de câblage existant indique que les feux Nord et Sud partagent
+// les sorties PC-4/PC-6/PC-5 : les deux directions changent ensemble.
+uint8_t PIN_SR = PIN_NR; Led ledSR(PIN_SR, "SR");
+uint8_t PIN_SV = PIN_NV; Led ledSV(PIN_SV, "SV");
+uint8_t PIN_SJ = PIN_NJ; Led ledSJ(PIN_SJ, "SJ");
 uint8_t PIN_TOF = 4; Led ledTOF(PIN_TOF, "TOF");
 uint8_t PIN_TEF = 6; Led ledTEF(PIN_TEF, "TEF");
 uint8_t PIN_TSF = 7; Led ledTSF(PIN_TSF, "TSF");
