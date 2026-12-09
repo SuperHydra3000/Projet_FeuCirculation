@@ -40,16 +40,16 @@
       </div>
 
       <div class="ped-device ped-north" aria-label="Feu et bouton piéton Nord">
-        <span class="ped-signal"><i class="ped-red on" data-ped-red="TNF"></i><i class="lamp ped-green" data-lamp="TNF" data-ped-green="TNF"></i></span><span class="ped-buttons"><button type="button" class="ped-button" data-ped-button="N" title="Traverser vers l'Est" aria-label="Demander la traversée Nord vers l'Est">→</button><button type="button" class="ped-button" data-ped-button="O" title="Traverser vers le Sud" aria-label="Demander la traversée Ouest vers le Sud">↓</button></span>
+        <span class="ped-signal"><i class="ped-red on" data-ped-red="TNF"></i><i class="lamp ped-green" data-lamp="TNF" data-ped-green="TNF"></i></span><span class="ped-buttons"><span class="ped-button" title="Traverser vers l'Est" aria-label="Traverser vers l'Est">→</span><span class="ped-button" title="Traverser vers le Sud" aria-label="Traverser vers le Sud">↓</span></span>
       </div>
       <div class="ped-device ped-east" aria-label="Feu et bouton piéton Est">
-        <span class="ped-signal"><i class="ped-red on" data-ped-red="TEF"></i><i class="lamp ped-green" data-lamp="TEF" data-ped-green="TEF"></i></span><span class="ped-buttons"><button type="button" class="ped-button" data-ped-button="N" title="Traverser vers l'Ouest" aria-label="Demander la traversée Nord vers l'Ouest">←</button><button type="button" class="ped-button" data-ped-button="E" title="Traverser vers le Sud" aria-label="Demander la traversée Est vers le Sud">↓</button></span>
+        <span class="ped-signal"><i class="ped-red on" data-ped-red="TEF"></i><i class="lamp ped-green" data-lamp="TEF" data-ped-green="TEF"></i></span><span class="ped-buttons"><span class="ped-button" title="Traverser vers l'Ouest" aria-label="Traverser vers l'Ouest">←</span><span class="ped-button" title="Traverser vers le Sud" aria-label="Traverser vers le Sud">↓</span></span>
       </div>
       <div class="ped-device ped-south" aria-label="Feu et bouton piéton Sud">
-        <span class="ped-signal"><i class="ped-red on" data-ped-red="TSF"></i><i class="lamp ped-green" data-lamp="TSF" data-ped-green="TSF"></i></span><span class="ped-buttons"><button type="button" class="ped-button" data-ped-button="E" title="Traverser vers le Nord" aria-label="Demander la traversée Est vers le Nord">↑</button><button type="button" class="ped-button" data-ped-button="S" title="Traverser vers l'Ouest" aria-label="Demander la traversée Sud vers l'Ouest">←</button></span>
+        <span class="ped-signal"><i class="ped-red on" data-ped-red="TSF"></i><i class="lamp ped-green" data-lamp="TSF" data-ped-green="TSF"></i></span><span class="ped-buttons"><span class="ped-button" title="Traverser vers le Nord" aria-label="Traverser vers le Nord">↑</span><span class="ped-button" title="Traverser vers l'Ouest" aria-label="Traverser vers l'Ouest">←</span></span>
       </div>
       <div class="ped-device ped-west" aria-label="Feu et bouton piéton Ouest">
-        <span class="ped-signal"><i class="ped-red on" data-ped-red="TOF"></i><i class="lamp ped-green" data-lamp="TOF" data-ped-green="TOF"></i></span><span class="ped-buttons"><button type="button" class="ped-button" data-ped-button="S" title="Traverser vers le Nord" aria-label="Demander la traversée Sud vers le Nord">↑</button><button type="button" class="ped-button" data-ped-button="O" title="Traverser vers l'Est" aria-label="Demander la traversée Ouest vers l'Est">→</button></span>
+        <span class="ped-signal"><i class="ped-red on" data-ped-red="TOF"></i><i class="lamp ped-green" data-lamp="TOF" data-ped-green="TOF"></i></span><span class="ped-buttons"><span class="ped-button" title="Traverser vers le Nord" aria-label="Traverser vers le Nord">↑</span><span class="ped-button" title="Traverser vers l'Est" aria-label="Traverser vers l'Est">→</span></span>
       </div>
 
       <span class="car-detector detector-north" title="Détecteur voiture Nord"></span>
@@ -57,7 +57,7 @@
       <span class="car-detector detector-south" title="Détecteur voiture Sud"></span>
       <span class="car-detector detector-west" title="Détecteur voiture Ouest"></span>
     </section>
-    <p class="help">Sans carte, cette page lance le cycle de test et les flèches simulent les boutons piétons. Avec la carte, les feux affichent les états reçus par le port série.</p>
+    <p class="help">Les feux changent uniquement lorsque les tâches de la carte envoient leur état par le port série. Les flèches montrent les boutons piétons.</p>
   </main>
 </body>
 </html>
