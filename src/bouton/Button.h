@@ -1,4 +1,7 @@
-#ifndef BUTYTON_H
+// Auteur : 
+// Charledmon Tremblay
+
+#ifndef BUTTON_H
 #define BUTTON_H
 
 #include <Arduino.h>
@@ -15,3 +18,5 @@ public:
 };
 
 #endif
+
+//1

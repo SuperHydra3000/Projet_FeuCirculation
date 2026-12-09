@@ -1,186 +1,139 @@
+// Auteurs : 
+// Charledmon Tremblay
+// Charle-Antoine Leblanc
+
 #include <Arduino.h>
-#include "led/Led.h"
-#include <math.h>
 #include <esp_task_wdt.h>
 #include "bouton/Button.h"
+#include "led/Led.h"
 #include "Variable/lumiere.h"
 #include "Variable/detection_pieton.h"
 #include "Variable/detection_rue.h"
-
-/* ##Bouton##  
-  //Sur la rue\\
--- Ouest tourné gauche OT PB-0
--- Nord NT PB-1
--- Est ET PB-2
--- Sud ST PB-3
-  //Piéton\\
--- Ouest TO PB-4
--- Nord TN PB-5
--- Est TE PB-6
--- Sud TS PB-7
-
-  ##Feu Voiture##
--- Ouest Fleche  OF PA-0 - Ouest Vert OV PA-1- Ouest Jaune OJ PA-2 - Ouest Rouge OR PA-3
--- Est Fleche  EF PC-3 - Est Vert EV PC-2 - Est Jaune EJ PC-1 - Est Rouge ER PC-0
--- Nord Rouge NR PC-4 - Nord Vert NV PC-6 - Nord Jaune NJ PC-5 
--- Sud Rouge SR PC-4- Sud Vert SV PC-6 - Sud Jaune EJ PC-5
-
-  ##Feu Piéton##
--- Ouest Traverse TOF PA-4
--- Est Traverse TEF PA-6
--- Sud Traverse TSF PA-7
--- Nord Traverse TNF PA-5
-
-// ##TN|  |  |TN##
-// TO##|NT|  |##TE
-// ----       ----
-//         EF ET  
-// ----       ----
-//   OT OF      
-// ----       ----
-// TO##|  |ST|##TE
-// ##TS|  |  |TS##
-*/
-
+#include "Tache/evenement.h"
+#include "Tache/Gestion_file_attente/gestion.h"
+#include "Tache/Ouest_pieton/OP.h"
+#include "Tache/Est_pieton/EP.h"
+#include "Tache/Nord_pieton/NP.h"
+#include "Tache/Sud_pieton/SP.h"
+#include "Tache/Ouest_voiture/OV.h"
+#include "Tache/Est_voiture/EV.h"
+#include "Tache/Nord_voiture/NV.h"
+#include "Tache/Sud_voiture/SV.h"
 
 // bascule 74LS279
 uint8_t Reset = 47; // PC-7
 
+// Handle du groupe d'événements et de la file d'attente
+EventGroupHandle_t groupeEvenements = nullptr;
+QueueHandle_t fileAttente = nullptr;
 
-// Bit Evenement
-#define OuestPieton_ON (1 << 0)
-#define EstPieton_ON (1 << 1)
-#define NordPieton_ON (1 << 2)
-#define SudPieton_ON (1 << 3)
+// Fonction utilitaire pour piloter une LED et mettre à jour la page web en même temps
+void setLampe(Led &lampe, const char* nomWeb, bool etat) {
+  (void)nomWeb; // Le nom à l'écran est celui de la LED (ex. "NR"), pas "ledNR".
+  if (etat) lampe.on();
+  else lampe.off();
+  Serial.printf("LIGHT,%s,%d\n", lampe.getName(), etat ? 1 : 0);
+}
 
+// Sécurité absolue : force TOUS les feux au rouge avant tout changement d'axe
+void toutAuRouge() {
+  setLampe(ledNV, "ledNV", false); setLampe(ledNJ, "ledNJ", false); setLampe(ledNR, "ledNR", true);
+  setLampe(ledSV, "ledSV", false); setLampe(ledSJ, "ledSJ", false); setLampe(ledSR, "ledSR", true);
+  setLampe(ledEV, "ledEV", false); setLampe(ledEJ, "ledEJ", false); setLampe(ledER, "ledER", true);
+  setLampe(ledOV, "ledOV", false); setLampe(ledOJ, "ledOJ", false); setLampe(ledOR, "ledOR", true);
+  
+  setLampe(ledTNF, "ledTNF", false); setLampe(ledTSF, "ledTSF", false);
+  setLampe(ledTEF, "ledTEF", false); setLampe(ledTOF, "ledTOF", false);
+}
 
-TaskHandle_t capteurHandle = nullptr;
-TaskHandle_t ledVerteHandle = nullptr;
-TaskHandle_t ledHandle = nullptr;
+void vTaskMaitreIntersection(void *pvParameters) {
+  esp_task_wdt_add(NULL);
+  Direction dirEnCours;
 
+  // État initial sécurisé
+  toutAuRouge();
 
-TimerHandle_t timerHandle = nullptr;
-
-SemaphoreHandle_t capteurSemaphore = nullptr;
-SemaphoreHandle_t distanceMutex = nullptr;
-SemaphoreHandle_t serialMutex = nullptr;
-
-EventGroupHandle_t groupeEvenements;
-
-
-
-
-
-void vTaskOuestPieton(void *ptr)
-{
-  esp_task_wdt_add(NULL); 
-  bool etatPrecedent = false;
-  while(1)
-  {
-    bool etat = TO.isPressed();
+  while (true) {
     esp_task_wdt_reset();
-    if (etat)
-    {
-      xEventGroupSetBits(groupeEvenements, OuestPieton_ON);
-      if (!etatPrecedent)
-      {
-        Serial.println("TO LOW");
-        digitalWrite(Reset, LOW);
-        vTaskDelay(pdMS_TO_TICKS(10));
-        digitalWrite(Reset, HIGH);
-      }
-    }
-    else
-    {
-      xEventGroupClearBits(groupeEvenements, +OuestPieton_ON);
-      if (etatPrecedent) Serial.println("TO HIGH (relache)");
-      digitalWrite(Reset, LOW);
-      vTaskDelay(pdMS_TO_TICKS(10));
-      digitalWrite(Reset, HIGH);
-    }
-    etatPrecedent = etat;
-    vTaskDelay(pdMS_TO_TICKS(20));
-  }
-}
 
-
-void vTaskLumiereOuestPieton( void * pvParameters )
-{
-    esp_task_wdt_add(NULL); 
-    while(1)
-    {
-      esp_task_wdt_reset();
-      EventBits_t etat = xEventGroupGetBits(groupeEvenements);
-
-      if (etat & OuestPieton_ON)
-      {
-         ledTOF.on();
-        Serial.println("Lumiere HIGH");
-      }
-      else
-      {
-        ledTOF.off();
-        Serial.println("Lumiere LOW");
-      }
-      vTaskDelay(pdMS_TO_TICKS(20));
-    }
-}
-
-void vTaskEstPieton(void *ptr)
-{
-  esp_task_wdt_add(NULL); 
-  bool etatPrecedent = false;
-  while(1)
-  {
-    bool etat = TE.isPressed();
-    esp_task_wdt_reset();
-    if (etat == true)
-    {
-      xEventGroupSetBits(groupeEvenements, EstPieton_ON);
-      if (!etatPrecedent) Serial.println("TE LOW (appuye)");
-    }
-    else
-    {
-      xEventGroupClearBits(groupeEvenements, EstPieton_ON);
-      if (etatPrecedent) Serial.println("TE HIGH (relache)");
-    }
-    etatPrecedent = etat;
-    vTaskDelay(pdMS_TO_TICKS(20));
-  }
-}
-
-
-void vTaskLumiereEstPieton( void * pvParameters )
-{
-    esp_task_wdt_add(NULL); 
-    while(1)
-    {
-      esp_task_wdt_reset();
-      EventBits_t etat = xEventGroupGetBits(groupeEvenements);
-
-      if (etat & EstPieton_ON)
-      {
-        ledTEF.on();
-        //Serial.println("TEF HIGH");
-      }
-      else
-      {
-        ledTEF.off();
-        //Serial.println("TEF LOW");
-      }
+    // Attendre une demande dans la file d'attente (Nord-Sud ou Ouest-Est)
+    if (xQueueReceive(fileAttente, &dirEnCours, pdMS_TO_TICKS(500)) == pdTRUE) {
       
-      vTaskDelay(pdMS_TO_TICKS(20));
+      // 1. SÉCURITÉ : Toujours s'assurer que tout est rouge avant de démarrer un axe
+      toutAuRouge();
+
+      if (dirEnCours == DIR_NS) {
+        EventBits_t bits = xEventGroupGetBits(groupeEvenements);
+
+        // Activer les piétons NS si demandés
+        if (bits & NordPieton_ON) setLampe(ledTNF, "ledTNF", true);
+        if (bits & SudPieton_ON)  setLampe(ledTSF, "ledTSF", true);
+
+        // Phase VERTE Nord-Sud (2 secondes)
+        setLampe(ledNR, "ledNR", false); setLampe(ledSR, "ledSR", false);
+        setLampe(ledNV, "ledNV", true);  setLampe(ledSV, "ledSV", true);
+        vTaskDelay(pdMS_TO_TICKS(2000));
+        esp_task_wdt_reset();
+
+        // Phase JAUNE Nord-Sud (2 secondes) + extinction piétons par sécurité
+        setLampe(ledTNF, "ledTNF", false); setLampe(ledTSF, "ledTSF", false);
+        setLampe(ledNV, "ledNV", false);   setLampe(ledSV, "ledSV", false);
+        setLampe(ledNJ, "ledNJ", true);    setLampe(ledSJ, "ledSJ", true);
+        vTaskDelay(pdMS_TO_TICKS(2000));
+        esp_task_wdt_reset();
+
+        // Retour au ROUGE + nettoyage des bits NS
+        toutAuRouge();
+        xEventGroupClearBits(groupeEvenements, groupe_Nord_Sud);
+      } 
+      else if (dirEnCours == DIR_OE) {
+        EventBits_t bits = xEventGroupGetBits(groupeEvenements);
+
+        // Phase VIRAGE protégé (2s) si une voiture OE est là (piétons OE restent bloqués)
+        if (bits & (OuestVoiture_ON | EstVoiture_ON)) {
+          setLampe(ledER, "ledER", false); setLampe(ledOR, "ledOR", false);
+          // Allumez ici vos flèches de virage Ouest/Est
+          vTaskDelay(pdMS_TO_TICKS(2000));
+          esp_task_wdt_reset();
+          // Éteignez ici vos flèches de virage
+        }
+
+        // Activer les piétons OE une fois le virage terminé
+        if (bits & OuestPieton_ON) setLampe(ledTOF, "ledTOF", true);
+        if (bits & EstPieton_ON)   setLampe(ledTEF, "ledTEF", true);
+
+        // Phase VERTE Ouest-Est (2 secondes)
+        setLampe(ledER, "ledER", false); setLampe(ledOR, "ledOR", false);
+        setLampe(ledEV, "ledEV", true);  setLampe(ledOV, "ledOV", true);
+        vTaskDelay(pdMS_TO_TICKS(2000));
+        esp_task_wdt_reset();
+
+        // Phase JAUNE Ouest-Est (2 secondes)
+        setLampe(ledTOF, "ledTOF", false); setLampe(ledTEF, "ledTEF", false);
+        setLampe(ledEV, "ledEV", false);   setLampe(ledOV, "ledOV", false);
+        setLampe(ledEJ, "ledEJ", true);    setLampe(ledOJ, "ledOJ", true);
+        vTaskDelay(pdMS_TO_TICKS(2000));
+        esp_task_wdt_reset();
+
+        // Retour au ROUGE + nettoyage des bits OE
+        toutAuRouge();
+        xEventGroupClearBits(groupeEvenements, groupe_Ouest_Est);
+      }
+
+      // 2. TEMPS DE DÉGAGEMENT (All-Red de 500 ms) avant de laisser l'axe opposé passer au vert
+      vTaskDelay(pdMS_TO_TICKS(500));
+      esp_task_wdt_reset();
     }
+  }
 }
-
-
-
-
 
 void setup() {
-  Serial.begin(115200);
-  esp_task_wdt_init(5, true);
+  Serial.begin(115200); // Initialiser la communication sérielle
 
+  // Initialiser le temps d'attente du watchdog
+  esp_task_wdt_init(10, true);
+
+  // Initialiser les boutons et les lumières
   ST.init();
   NT.init();
   ET.init();
@@ -189,23 +142,48 @@ void setup() {
   TN.init();
   TE.init();
   TS.init();
-
+  ledOF.init();
+  ledOV.init();
+  ledOJ.init();
+  ledOR.init();
+  ledEF.init();
+  ledEV.init();
+  ledEJ.init();
+  ledER.init();  
+  ledNV.init();
+  ledNJ.init();
+  ledNR.init();
+  ledTOF.init();
+  ledTEF.init();
+  ledTSF.init();
+  ledTNF.init();
+  toutAuRouge();
   // L'entree /RESET du 74LS279 est active a LOW : garder HIGH au repos.
   pinMode(Reset, OUTPUT);
   digitalWrite(Reset, HIGH);
 
+  // Créer le groupe d'événements et la file d'attente
   groupeEvenements = xEventGroupCreate();
-
-  xTaskCreate(vTaskOuestPieton, "BT_Ouest", 2048, NULL, 2, NULL);
-  xTaskCreate(vTaskLumiereOuestPieton, "LED_Ouest", 2048, NULL, 1, NULL);
-  xTaskCreate(vTaskEstPieton, "BT_Est", 2048, NULL, 2, NULL);
-  xTaskCreate(vTaskLumiereEstPieton, "LED_Est", 2048, NULL, 1, NULL);
- 
-
+  fileAttente = xQueueCreate(10, sizeof(Direction));
+  
+  // Créer les tâches pour gérer les boutons et les lumières.
+  xTaskCreate(vTaskGestion, "Gestion_file_attente", 4098, NULL, 2, NULL);
+  xTaskCreate(vTaskOuestPieton, "BT_pieton_Ouest", 4098, NULL, 1, NULL);
+  xTaskCreate(vTaskLumiereOuestPieton, "LED_pieton_Ouest", 4098, NULL, 1, NULL);
+  xTaskCreate(vTaskEstPieton, "BT_pieton_Est", 4098, NULL, 2, NULL);
+  xTaskCreate(vTaskLumiereEstPieton, "LED_pieton_Est", 4098, NULL, 1, NULL);
+  xTaskCreate(vTaskNordPieton, "BT_pieton_Nord", 4098, NULL, 2, NULL);
+  xTaskCreate(vTaskLumiereNordPieton, "LED_pieton_Nord", 4098, NULL, 1, NULL);
+  xTaskCreate(vTaskSudPieton, "BT_pieton_Sud", 4098, NULL, 2, NULL);
+  xTaskCreate(vTaskLumiereSudPieton, "LED_pieton_Sud", 4098, NULL, 1, NULL);
+  xTaskCreate(vTaskOuestVoiture, "BP_voiture_Ouest", 4098, NULL, 2, NULL);
+  xTaskCreate(vTaskLumiereOuestVoiture, "LED_voiture_Ouest", 4098, NULL, 1, NULL);
+  xTaskCreate(vTaskEstVoiture, "BP_voiture_Est", 4098, NULL, 2, NULL);
+  xTaskCreate(vTaskLumiereEstVoiture, "LED_voiture_Est", 4098, NULL, 1, NULL);
+  xTaskCreate(vTaskNordVoiture, "BP_voiture_Nord", 4098, NULL, 2, NULL);
+  xTaskCreate(vTaskLumiereNordVoiture, "LED_voiture_Nord", 4098, NULL, 1, NULL);
+  xTaskCreate(vTaskSudVoiture, "BP_voiture_Sud", 4098, NULL, 2, NULL);
 }
 
 void loop() {
-  // put your main code here, to run repeatedly:
-
 }
-

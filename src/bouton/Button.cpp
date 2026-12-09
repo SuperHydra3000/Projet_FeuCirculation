@@ -1,3 +1,6 @@
+// Auteur : 
+// Charledmon Tremblay
+
 #include "Button.h"
 
 Button::Button(int pin) : _pin(pin) {
@@ -8,5 +11,5 @@ void Button::init() {
 }
 
 bool Button::isPressed() {
-    return digitalRead(_pin) == LOW;
+    return digitalRead(_pin) == HIGH;
 }

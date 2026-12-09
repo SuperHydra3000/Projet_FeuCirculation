@@ -1,3 +1,6 @@
+// Auteur : 
+// Charledmon Tremblay
+
 #ifndef LED_H
 #define LED_H
 #include <Arduino.h>
@@ -15,6 +18,7 @@ class Led
     private:
     int _pin;
     const char* _name; // Une constante
+    bool _isOn = false;
 };
 
 
