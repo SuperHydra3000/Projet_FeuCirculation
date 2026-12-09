@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulation des feux</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Simulation des feux</h1>
+      <span id="status" role="status">Démarrage…</span>
+    </header>
+    <section class="intersection" aria-label="Simulation d'une intersection">
+      <div class="road road-north"><div class="dashes"><i></i><i></i><i></i></div></div>
+      <div class="road road-west"><div class="dashes"><i></i><i></i><i></i></div></div>
+      <div class="road road-center"></div>
+      <div class="road road-east"><div class="dashes"><i></i><i></i><i></i></div></div>
+      <div class="road road-south"><div class="dashes"><i></i><i></i><i></i></div></div>
+
+      <div class="crosswalk crosswalk-north" data-crosswalk="N" aria-label="Traversée Nord, vers l'Est ou l'Ouest"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="crosswalk crosswalk-east" data-crosswalk="E" aria-label="Traversée Est, vers le Nord ou le Sud"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="crosswalk crosswalk-south" data-crosswalk="S" aria-label="Traversée Sud, vers l'Est ou l'Ouest"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="crosswalk crosswalk-west" data-crosswalk="O" aria-label="Traversée Ouest, vers le Nord ou le Sud"><i></i><i></i><i></i><i></i><i></i></div>
+
+      <div class="signal signal-north" aria-label="Feu Nord">
+        <span class="lamp red" data-lamp="NR"></span><span class="lamp yellow" data-lamp="NJ"></span><span class="lamp green" data-lamp="NV"></span>
+      </div>
+      <div class="signal signal-south" aria-label="Feu Sud">
+        <span class="lamp red" data-lamp="SR"></span><span class="lamp yellow" data-lamp="SJ"></span><span class="lamp green" data-lamp="SV"></span>
+      </div>
+      <div class="signal signal-west" aria-label="Feu Ouest">
+        <span class="lamp red" data-lamp="OR"></span><span class="lamp yellow" data-lamp="OJ"></span><span class="lamp green" data-lamp="OV"></span><span class="lamp arrow" data-lamp="OF" aria-label="Tourner à gauche">↑</span>
+      </div>
+      <div class="signal signal-east" aria-label="Feu Est">
+        <span class="lamp red" data-lamp="ER"></span><span class="lamp yellow" data-lamp="EJ"></span><span class="lamp green" data-lamp="EV"></span><span class="lamp arrow" data-lamp="EF" aria-label="Tourner à gauche">↓</span>
+      </div>
+
+      <div class="ped-device ped-north" aria-label="Feu et bouton piéton Nord">
+        <span class="ped-signal"><i class="ped-red on" data-ped-red="TNF"></i><i class="lamp ped-green" data-lamp="TNF" data-ped-green="TNF"></i></span><span class="ped-buttons"><button type="button" class="ped-button" data-ped-button="N" aria-label="Demander la traversée Nord vers l'Est" title="Traverser vers l'Est">→</button><button type="button" class="ped-button" data-ped-button="O" aria-label="Demander la traversée Ouest vers le Sud" title="Traverser vers le Sud">↓</button></span>
+      </div>
+      <div class="ped-device ped-east" aria-label="Feu et bouton piéton Est">
+        <span class="ped-signal"><i class="ped-red on" data-ped-red="TEF"></i><i class="lamp ped-green" data-lamp="TEF" data-ped-green="TEF"></i></span><span class="ped-buttons"><button type="button" class="ped-button" data-ped-button="N" aria-label="Demander la traversée Nord vers l'Ouest" title="Traverser vers l'Ouest">←</button><button type="button" class="ped-button" data-ped-button="E" aria-label="Demander la traversée Est vers le Sud" title="Traverser vers le Sud">↓</button></span>
+      </div>
+      <div class="ped-device ped-south" aria-label="Feu et bouton piéton Sud">
+        <span class="ped-signal"><i class="ped-red on" data-ped-red="TSF"></i><i class="lamp ped-green" data-lamp="TSF" data-ped-green="TSF"></i></span><span class="ped-buttons"><button type="button" class="ped-button" data-ped-button="E" aria-label="Demander la traversée Est vers le Nord" title="Traverser vers le Nord">↑</button><button type="button" class="ped-button" data-ped-button="S" aria-label="Demander la traversée Sud vers l'Ouest" title="Traverser vers l'Ouest">←</button></span>
+      </div>
+      <div class="ped-device ped-west" aria-label="Feu et bouton piéton Ouest">
+        <span class="ped-signal"><i class="ped-red on" data-ped-red="TOF"></i><i class="lamp ped-green" data-lamp="TOF" data-ped-green="TOF"></i></span><span class="ped-buttons"><button type="button" class="ped-button" data-ped-button="S" aria-label="Demander la traversée Sud vers le Nord" title="Traverser vers le Nord">↑</button><button type="button" class="ped-button" data-ped-button="O" aria-label="Demander la traversée Ouest vers l'Est" title="Traverser vers l'Est">→</button></span>
+      </div>
+
+      <span class="car-detector detector-north" title="Détecteur voiture Nord"></span>
+      <span class="car-detector detector-east" title="Détecteur voiture Est"></span>
+      <span class="car-detector detector-south" title="Détecteur voiture Sud"></span>
+      <span class="car-detector detector-west" title="Détecteur voiture Ouest"></span>
+    </section>
+    <p class="help">Simulation sans carte. Chaque coin a deux boutons : choisis la flèche pour demander le passage dans cette direction.</p>
+  </main>
+</body>
+</html>

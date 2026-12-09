@@ -17,6 +17,7 @@
 #define CYCLE_NS_ON     (1 << 8)
 #define CYCLE_OE_ON     (1 << 9)
 #define VIRAGE_ON       (1 << 10)
+#define CYCLE_PIETON_ON (1 << 11)
 
 // Vérifier si l'un des boutons du groupe Ouest-Est est appuyé
 #define groupe_Ouest_Est (OuestPieton_ON | EstPieton_ON | OuestVoiture_ON | EstVoiture_ON)

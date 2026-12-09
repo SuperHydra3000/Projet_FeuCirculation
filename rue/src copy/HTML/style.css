@@ -1,0 +1,241 @@
+* { box-sizing: border-box; }
+
+:root {
+  --road-width: clamp(130px, 22vw, 240px);
+  --road-length: min(36vw, 410px);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #078b12;
+  color: white;
+  font-family: system-ui, sans-serif;
+}
+
+main { width: 100%; padding: clamp(12px, 3vw, 32px); }
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+h1 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.5rem); }
+
+button {
+  border: 0;
+  border-radius: 0;
+  padding: 10px 14px;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+#status { font-size: .9rem; }
+
+.intersection {
+  position: relative;
+  display: grid;
+  width: min(100%, calc(var(--road-length) * 2 + var(--road-width)));
+  height: calc(var(--road-length) * 2 + var(--road-width));
+  margin: 0 auto;
+  grid-template-columns: var(--road-length) var(--road-width) var(--road-length);
+  grid-template-rows: var(--road-length) var(--road-width) var(--road-length);
+  grid-template-areas: ". north ." "west center east" ". south .";
+}
+
+.road { background: #111; }
+.road-north { grid-area: north; }
+.road-south { grid-area: south; }
+.road-west { grid-area: west; }
+.road-east { grid-area: east; }
+.road-center { grid-area: center; }
+
+.crosswalk {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 0;
+  background: #111;
+}
+.crosswalk i { display: block; background: #f7f7f7; }
+.crosswalk-north, .crosswalk-south {
+  left: var(--road-length);
+  width: var(--road-width);
+  height: 40px;
+}
+.crosswalk-north { top: calc(var(--road-length) - 40px); }
+.crosswalk-south { top: calc(var(--road-length) + var(--road-width)); }
+.crosswalk-north i, .crosswalk-south i { width: 9px; height: 100%; }
+.crosswalk-west, .crosswalk-east {
+  top: var(--road-length);
+  width: 40px;
+  height: var(--road-width);
+  flex-direction: column;
+}
+.crosswalk-west { left: calc(var(--road-length) - 40px); }
+.crosswalk-east { left: calc(var(--road-length) + var(--road-width)); }
+.crosswalk-west i, .crosswalk-east i { width: 100%; height: 9px; }
+
+.dashes {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+}
+
+.dashes i {
+  display: block;
+  background: white;
+  border-radius: 0;
+}
+
+.road-west .dashes i, .road-east .dashes i { width: clamp(14px, 2.4vw, 26px); height: 8px; }
+
+.road-north .dashes, .road-south .dashes { flex-direction: column; }
+.road-north .dashes i, .road-south .dashes i {
+  width: 8px;
+  height: clamp(14px, 2.4vw, 26px);
+}
+
+.signal {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  gap: 5px;
+  padding: 7px;
+  border: 0;
+  border-radius: 0;
+  background: #050505;
+}
+
+.signal-north {
+  left: calc(var(--road-length) - 25px);
+  top: calc(var(--road-length) - 16px);
+  flex-direction: row;
+}
+.signal-south {
+  left: calc(var(--road-length) + var(--road-width) + -50px);
+  top: calc(var(--road-length) + var(--road-width) + -16px);
+  flex-direction: row;
+}
+.signal-west {
+  left: calc(var(--road-length) - 50px);
+  top: calc(var(--road-length) + var(--road-width) + -100px);
+  flex-direction: column;
+}
+.signal-east {
+  left: calc(var(--road-length) + var(--road-width) + 1px);
+  top: calc(var(--road-length) - 20px);
+  flex-direction: column;
+}
+
+.ped-device {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ped-north { left: calc(var(--road-length) - 82px); top: calc(var(--road-length) - 46px); }
+.ped-east { left: calc(var(--road-length) + var(--road-width) + 8px); top: calc(var(--road-length) - 46px); }
+.ped-south { left: calc(var(--road-length) + var(--road-width) + 8px); top: calc(var(--road-length) + var(--road-width) + 8px); }
+.ped-west { left: calc(var(--road-length) - 82px); top: calc(var(--road-length) + var(--road-width) + 8px); }
+.ped-signal {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  border: 0;
+  border-radius: 0;
+  background: #080808;
+}
+.ped-buttons { display: flex; gap: 3px; }
+.ped-red, .ped-green {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 0;
+  background: #000;
+}
+.ped-red.on { background: #ff3030; box-shadow: 0 0 8px #ff3030; }
+.lamp.ped-green { width: 12px; height: 12px; }
+.lamp.ped-green.on { background: #35f05a; box-shadow: 0 0 8px #35f05a; }
+.ped-button {
+  display: grid;
+  place-items: center;
+  appearance: none;
+  padding: 0;
+  cursor: pointer;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #dcecff;
+  border-radius: 0;
+  background: #168cff;
+  box-shadow: 0 0 7px #168cff;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+.ped-button.pending { background: #f0ecd7; box-shadow: 0 0 9px #f0ecd7; }
+.ped-button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+
+.car-detector {
+  position: absolute;
+  z-index: 3;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #ffb6ff;
+  border-radius: 0;
+  background: #d916d9;
+  box-shadow: 0 0 8px #d916d9;
+  margin: 10px 0 0 20px;
+}
+.detector-north { left: calc(var(--road-length) + var(--road-width) / 2 - 5px); top: calc(var(--road-length) - 54px); }
+.detector-south { left: calc(var(--road-length) + var(--road-width) / 2 - 5px); top: calc(var(--road-length) + var(--road-width) + 44px); }
+.detector-west { left: calc(var(--road-length) - 54px); top: calc(var(--road-length) + var(--road-width) / 2 - 5px); }
+.detector-east { left: calc(var(--road-length) + var(--road-width) + 44px); top: calc(var(--road-length) + var(--road-width) / 2 - 5px); }
+
+.lamp {
+  width: clamp(18px, 2vw, 25px);
+  aspect-ratio: 1;
+  border-radius: 0;
+  background: #000;
+  box-shadow: none;
+}
+.lamp.red.on { background: #ff3030; box-shadow: 0 0 12px #ff3030; }
+.lamp.yellow.on { background: #ffd62e; box-shadow: 0 0 12px #ffd62e; }
+.lamp.green.on { background: #35f05a; box-shadow: 0 0 12px #35f05a; }
+.lamp.arrow {
+  display: grid;
+  place-items: center;
+  width: clamp(18px, 2vw, 24px);
+  aspect-ratio: 1;
+  color: #292929;
+  font-size: clamp(14px, 1.6vw, 19px);
+  font-weight: 800;
+  line-height: 1;
+}
+.lamp.arrow.on { color: #35f05a; text-shadow: 0 0 10px #35f05a; }
+
+.help { text-align: center; margin: 18px auto 0; }
+
+@media (max-width: 560px) {
+  :root { --road-width: 86px; --road-length: min(34vw, 190px); }
+  .signal-north { left: calc(var(--road-length) - 45px); top: 0; }
+  .signal-south { left: calc(var(--road-length) + var(--road-width) + 8px); top: calc(var(--road-length) + var(--road-width) + 55px); }
+  .signal-west { left: calc(var(--road-length) - 112px); top: calc(var(--road-length) + var(--road-width) + 8px); }
+  .signal-east { left: calc(var(--road-length) + var(--road-width) + 50px); top: 0; }
+  .ped-button { width: 15px; height: 15px; font-size: 10px; }
+  .ped-north, .ped-west { left: calc(var(--road-length) - 70px); }
+  header { gap: 9px; }
+}

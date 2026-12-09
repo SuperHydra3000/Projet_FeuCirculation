@@ -18,6 +18,7 @@ class Led
     private:
     int _pin;
     const char* _name; // Une constante
+    bool _isOn = false;
 };
 
 

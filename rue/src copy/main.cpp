@@ -3,6 +3,7 @@
 // Charle-Antoine Leblanc
 
 #include <Arduino.h>
+#include <Adafruit_NeoPixel.h>
 #include "led/Led.h"
 #include <math.h>
 #include <esp_task_wdt.h>
@@ -19,15 +20,21 @@
 #include "Tache/Est_voiture/EV.h"
 #include "Tache/Nord_voiture/NV.h"
 #include "Tache/Sud_voiture/SV.h"
+#include "Tache/Gestion_file_attente/gestion.h"
 
 // bascule 74LS279
 uint8_t Reset = 47; // PC-7
+Adafruit_NeoPixel ledRgbIntegree(1, 48, NEO_GRB + NEO_KHZ800);
 
 EventGroupHandle_t groupeEvenements = nullptr;
 QueueHandle_t fileAttente = nullptr;
 
 void setup() {
   Serial.begin(115200);
+  // Éteindre le NeoPixel intégré à l'ESP32-S3-DevKitM-1.
+  ledRgbIntegree.begin();
+  ledRgbIntegree.clear();
+  ledRgbIntegree.show();
   esp_task_wdt_init(5, true);
 
   ST.init();
@@ -64,6 +71,7 @@ void setup() {
   groupeEvenements = xEventGroupCreate();
   
   fileAttente = xQueueCreate(10, sizeof(Direction));
+  xTaskCreate(vTaskGestion, "Gestion_cycles", 3072, NULL, 2, NULL);
   
   xTaskCreate(vTaskOuestPieton, "BT_pieton_Ouest", 2048, NULL, 3, NULL);
   xTaskCreate(vTaskLumiereOuestPieton, "LED_pieton_Ouest", 2048, NULL, 1, NULL);

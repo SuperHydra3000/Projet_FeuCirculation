@@ -5,9 +5,9 @@
 #include <esp_task_wdt.h>
 #include "Variable/lumiere.h"
 #include "Variable/detection_rue.h"
-#include "evenement.h"
-#include "reset/reset.h"
-#include "Gestion_file_attente/gestion.h"
+#include "Tache/evenement.h"
+#include "Tache/reset/reset.h"
+#include "Tache/Gestion_file_attente/gestion.h"
 
 // Tâche pour détecter si le bouton est appuyé
 void vTaskEstVoiture(void *ptr)
@@ -17,7 +17,7 @@ void vTaskEstVoiture(void *ptr)
 
   while (1)
   {
-    bool etat = OT.isPressed();
+    bool etat = ET.isPressed();
     esp_task_wdt_reset();
 
     if (etat && !etatPrecedent)
